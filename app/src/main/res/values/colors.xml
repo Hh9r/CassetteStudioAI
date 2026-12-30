@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#0B0B0D</color>
+    <color name="card_dark">#16161A</color>
+    <color name="gold">#D4AF37</color>
+    <color name="text_light">#F5F2EB</color>
+    <color name="text_muted">#A8A29E</color>
+</resources>
