@@ -1,75 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_dark"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:layoutDirection="rtl">
+    android:background="#121212"
+    android:padding="20dp">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cassette Studio AI"
-        android:textColor="@color/gold"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="منصة صناعة فيديوهات الكاسيت بطابع الثمانينات"
-        android:textColor="@color/text_muted"
-        android:textSize="14sp" />
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cassette Studio AI"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_marginTop="24dp"
-        android:backgroundTint="@color/card_dark">
-
-        <LinearLayout
+        <Button
+            android:id="@+id/btnPickAudio"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_height="54dp"
+            android:text="اختيار مقطع صوتي"
+            android:textColor="#121212"
+            android:backgroundTint="#F5C518"
+            android:layout_marginBottom="12dp" />
 
-            <TextView
-                android:id="@+id/tvStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="اختر أغنية أو ابدأ مشروع كاسيت جديد"
-                android:textColor="@color/text_light"
-                android:textSize="16sp" />
+        <TextView
+            android:id="@+id/tvAudioStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="لم يتم اختيار ملف صوتي بعد"
+            android:textColor="#CCCCCC"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="#1E1E1E"
+            android:layout_marginBottom="16dp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="9:16 • 16:9 • 1:1  |  720p / 1080p"
-                android:textColor="@color/gold"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+        <Button
+            android:id="@+id/btnTemplates"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="مكتبة القوالب والأنماط"
+            android:textColor="#121212"
+            android:backgroundTint="#F5C518"
+            android:layout_marginBottom="12dp" />
 
-    <Button
-        android:id="@+id/btnPickAudio"
-        android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginTop="24dp"
-        android:backgroundTint="@color/gold"
-        android:text="اختيار ملف صوتي من الهاتف"
-        android:textColor="#0B0B0D"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvTemplateStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="القالب الحالي: كاسيت 1985"
+            android:textColor="#CCCCCC"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="#1E1E1E"
+            android:layout_marginBottom="20dp" />
 
-    <Button
-        android:id="@+id/btnTemplates"
-        android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="@color/card_dark"
-        android:text="مكتبة القوالب والأنماط"
-        android:textColor="@color/gold" />
-</LinearLayout>
+        <Button
+            android:id="@+id/btnCreateVideo"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:text="صنع الفيديو وتأكيد التصدير"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#2E7D32"
+            android:layout_marginBottom="16dp" />
+
+        <ProgressBar
+            android:id="@+id/progressRender"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#A5D6A7"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="#1A261C"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>
