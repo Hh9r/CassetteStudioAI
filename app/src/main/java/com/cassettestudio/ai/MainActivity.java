@@ -1,89 +1,90 @@
-package com.cassettestudio.ai
+package com.cassettestudio.ai;
 
-import android.net.Uri
-import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.view.View
-import android.widget.Button
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
-import java.io.File
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import java.io.File;
 
-class MainActivity : AppCompatActivity() {
+public class MainActivity extends AppCompatActivity {
 
-    private var selectedAudioUri: Uri? = null
-    private var selectedAudioName: String? = null
-    private var selectedTemplate: String = "كاسيت 1985"
+    private Uri selectedAudioUri;
+    private String selectedAudioName;
+    private String selectedTemplate = "كاسيت 1985";
 
-    private val templates = arrayOf(
+    private final String[] templates = {
         "كاسيت 1985",
         "شريط تسجيل كلاسيكي",
         "موجة صوتية ليلية",
         "إطار سينمائي قديم"
-    )
+    };
 
-    private val audioPicker = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            selectedAudioUri = uri
-            selectedAudioName = uri.lastPathSegment?.substringAfterLast('/') ?: "audio_file"
-            findViewById<TextView>(R.id.tvAudioStatus).text = "الملف المختار: $selectedAudioName"
-            Toast.makeText(this, "تم اختيار المقطع الصوتي", Toast.LENGTH_SHORT).show()
+    private final ActivityResultLauncher<String[]> audioPicker = registerForActivityResult(
+        new ActivityResultContracts.OpenDocument(),
+        uri -> {
+            if (uri != null) {
+                selectedAudioUri = uri;
+                String path = uri.getPath();
+                selectedAudioName = path != null ? path.substring(Math.max(0, path.lastIndexOf('/') + 1)) : "audio_file";
+                TextView tvAudioStatus = findViewById(R.id.tvAudioStatus);
+                tvAudioStatus.setText("الملف المختار: " + selectedAudioName);
+                Toast.makeText(this, "تم اختيار المقطع الصوتي", Toast.LENGTH_SHORT).show();
+            }
         }
-    }
+    );
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
 
-        val btnPickAudio = findViewById<Button>(R.id.btnPickAudio)
-        val btnTemplates = findViewById<Button>(R.id.btnTemplates)
-        val btnCreateVideo = findViewById<Button>(R.id.btnCreateVideo)
-        val tvTemplateStatus = findViewById<TextView>(R.id.tvTemplateStatus)
-        val progressRender = findViewById<ProgressBar>(R.id.progressRender)
-        val tvResult = findViewById<TextView>(R.id.tvResult)
+        Button btnPickAudio = findViewById(R.id.btnPickAudio);
+        Button btnTemplates = findViewById(R.id.btnTemplates);
+        Button btnCreateVideo = findViewById(R.id.btnCreateVideo);
+        TextView tvTemplateStatus = findViewById(R.id.tvTemplateStatus);
+        ProgressBar progressRender = findViewById(R.id.progressRender);
+        TextView tvResult = findViewById(R.id.tvResult);
 
-        btnPickAudio.setOnClickListener {
-            audioPicker.launch(arrayOf("audio/*"))
-        }
+        btnPickAudio.setOnClickListener(v -> audioPicker.launch(new String[]{"audio/*"}));
 
-        btnTemplates.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("اختر القالب")
-                .setItems(templates) { _, which ->
-                    selectedTemplate = templates[which]
-                    tvTemplateStatus.text = "القالب الحالي: $selectedTemplate"
-                }
-                .show()
-        }
+        btnTemplates.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("اختر القالب")
+            .setItems(templates, (dialog, which) -> {
+                selectedTemplate = templates[which];
+                tvTemplateStatus.setText("القالب الحالي: " + selectedTemplate);
+            })
+            .show());
 
-        btnCreateVideo.setOnClickListener {
+        btnCreateVideo.setOnClickListener(v -> {
             if (selectedAudioUri == null) {
-                Toast.makeText(this, "اختر مقطعاً صوتياً أولاً", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+                Toast.makeText(this, "اختر مقطعاً صوتياً أولاً", Toast.LENGTH_SHORT).show();
+                return;
             }
 
-            btnCreateVideo.isEnabled = false
-            progressRender.visibility = View.VISIBLE
-            tvResult.visibility = View.GONE
+            btnCreateVideo.setEnabled(false);
+            progressRender.setVisibility(View.VISIBLE);
+            tvResult.setVisibility(View.GONE);
 
-            val outDir = File(getExternalFilesDir(null), "exports").apply { mkdirs() }
-            val outFile = File(outDir, "cassette_${System.currentTimeMillis()}.mp4")
+            File outDir = new File(getExternalFilesDir(null), "exports");
+            if (!outDir.exists()) outDir.mkdirs();
+            File outFile = new File(outDir, "cassette_" + System.currentTimeMillis() + ".mp4");
 
-            Handler(Looper.getMainLooper()).postDelayed({
-                outFile.writeText("audio=$selectedAudioName|template=$selectedTemplate")
-                progressRender.visibility = View.GONE
-                btnCreateVideo.isEnabled = true
-                tvResult.visibility = View.VISIBLE
-                tvResult.text = "تم تجهيز مشروع التصدير:\nالقالب: $selectedTemplate\nالمسار: ${outFile.absolutePath}"
-                Toast.makeText(this, "اكتمل تجهيز الفيديو", Toast.LENGTH_SHORT).show()
-            }, 1200)
-        }
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                progressRender.setVisibility(View.GONE);
+                btnCreateVideo.setEnabled(true);
+                tvResult.setVisibility(View.VISIBLE);
+                tvResult.setText("تم تجهيز مشروع التصدير:\nالقالب: " + selectedTemplate + "\nالمسار: " + outFile.getAbsolutePath());
+                Toast.makeText(this, "اكتمل تجهيز الفيديو", Toast.LENGTH_SHORT).show();
+            }, 1200);
+        });
     }
 }
